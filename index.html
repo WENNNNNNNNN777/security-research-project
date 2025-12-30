@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Keamanan Digital Indonesia</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="https://img.icons8.com/color/96/000000/security-configuration.png">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <h1>🔒 DigitalSecurity.id</h1>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="article1.html">Artikel 1</a></li>
+            <li><a href="article2.html">Artikel 2</a></li>
+            <li><a href="article3.html">Artikel 3</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <h2>Menjelajahi Dunia Keamanan Siber dan Privasi Digital</h2>
+        <p>Platform edukasi untuk memahami ancaman digital dan cara perlindungannya</p>
+    </header>
+
+    <main class="container">
+        <section class="welcome-message">
+            <h3>Selamat Datang di Portal Penelitian Keamanan Digital</h3>
+            <p>Website ini merupakan bagian dari penelitian akademis tentang kesadaran keamanan digital di Indonesia. Konten yang disajikan bertujuan edukasi dan peningkatan literasi digital.</p>
+            
+            <div class="consent-notice">
+                <h4>⚠️ Pemberitahuan Penelitian</h4>
+                <p>Dengan mengakses website ini, Anda menyetujui partisipasi dalam studi penelitian tentang perilaku browsing yang aman. Data yang dikumpulkan hanya untuk analisis statistik dan akan dianonimisasi.</p>
+            </div>
+        </section>
+
+        <section class="featured-articles">
+            <h3>Artikel Terbaru</h3>
+            <div class="articles-grid">
+                <article class="article-card">
+                    <h4><a href="article1.html">Mengenal Social Engineering dan Dampaknya</a></h4>
+                    <p>Teknik manipulasi psikologis yang digunakan peretas untuk mendapatkan akses ke informasi sensitif...</p>
+                    <span class="read-time">⏱️ 5 min read</span>
+                </article>
+                
+                <article class="article-card">
+                    <h4><a href="article2.html">Privasi di Era Media Sosial</a></h4>
+                    <p>Bagaimana data lokasi dan kebiasaan browsing dapat membuka celah keamanan yang tidak disadari...</p>
+                    <span class="read-time">⏱️ 7 min read</span>
+                </article>
+                
+                <article class="article-card">
+                    <h4><a href="article3.html">Penelitian: Awareness Security di Kalangan Remaja</a></h4>
+                    <p>Studi lapangan tentang tingkat kesadaran keamanan digital pada pengguna media sosial usia 15-25 tahun...</p>
+                    <span class="read-time">⏱️ 10 min read</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="research-info">
+            <h3>📊 Tentang Penelitian Ini</h3>
+            <p>Penelitian ini dilakukan oleh tim dari Universitas Teknologi Digital Indonesia dengan tujuan:</p>
+            <ul>
+                <li>Memetakan tingkat kesadaran keamanan digital</li>
+                <li>Mengembangkan model edukasi keamanan siber</li>
+                <li>Menganalisis pola perilaku browsing yang berisiko</li>
+            </ul>
+            <p><strong>Ethical Approval:</strong> UTDI-REC/2024/089</p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2024 Jurnal Keamanan Digital Indonesia. Semua konten untuk tujuan edukasi dan penelitian.</p>
+        <p class="disclaimer">Website ini merupakan simulasi penelitian keamanan digital. Data dikumpulkan secara anonim untuk analisis statistik.</p>
+    </footer>
+
+    <!-- Script Tracking -->
+    <script src="tracking.js"></script>
+    
+    <!-- Analytics Consent -->
+    <div id="analytics-consent" class="consent-banner" style="display: none;">
+        <p>Website ini menggunakan analytics untuk penelitian. Klik "Setuju" untuk berpartisipasi dalam studi.</p>
+        <button onclick="acceptAnalytics()">Setuju</button>
+        <button onclick="declineAnalytics()">Tolak</button>
+    </div>
+    
+    <script>
+        function acceptAnalytics() {
+            document.getElementById('analytics-consent').style.display = 'none';
+            localStorage.setItem('research-consent', 'accepted');
+        }
+        
+        function declineAnalytics() {
+            document.getElementById('analytics-consent').style.display = 'none';
+            localStorage.setItem('research-consent', 'declined');
+        }
+        
+        // Tampilkan banner jika belum ada consent
+        if (!localStorage.getItem('research-consent')) {
+            setTimeout(() => {
+                document.getElementById('analytics-consent').style.display = 'block';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

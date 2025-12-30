@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Security Research</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #0f1419;
+            color: #00ff9d;
+            padding: 20px;
+        }
+        
+        .terminal {
+            background: #1a1f29;
+            border: 1px solid #00ff9d;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #00ff9d;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .data-section {
+            margin-bottom: 30px;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .data-card {
+            background: #252d3a;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 3px solid #00ff9d;
+        }
+        
+        .data-card h4 {
+            color: #00ccff;
+            margin-bottom: 10px;
+        }
+        
+        .data-value {
+            font-size: 1.2em;
+            color: #ffffff;
+            margin: 5px 0;
+        }
+        
+        .data-label {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .btn {
+            background: #00ff9d;
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: monospace;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .btn-danger {
+            background: #ff0066;
+            color: white;
+        }
+        
+        .log-entry {
+            background: #1e2532;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        
+        .timestamp {
+            color: #00ccff;
+            font-size: 0.8em;
+        }
+        
+        .success {
+            color: #00ff9d;
+        }
+        
+        .error {
+            color: #ff0066;
+        }
+        
+        .warning {
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="terminal-header">
+            <h2>🛡️ SECURITY RESEARCH ADMIN PANEL</h2>
+            <div>STATUS: <span class="success">● ACTIVE</span></div>
+        </div>
+        
+        <div class="data-section">
+            <h3>📊 DASHBOARD STATISTICS</h3>
+            <div class="data-grid">
+                <div class="data-card">
+                    <h4>TOTAL LOGS</h4>
+                    <div class="data-value" id="totalLogs">0</div>
+                    <div class="data-label">Data terkumpul</div>
+                </div>
+                
+                <div class="data-card">
+                    <h4>GPS CONSENT RATE</h4>
+                    <div class="data-value" id="gpsConsent">0%</div>
+                    <div class="data-label">Pengguna mengizinkan lokasi</div>
+                </div>
+                
+                <div class="data-card">
+                    <h4>UNIQUE DEVICES</h4>
+                    <div class="data-value" id="uniqueDevices">0</div>
+                    <div class="data-label">Perangkat berbeda</div>
+                </div>
+                
+                <div class="data-card">
+                    <h4>AVG TIME ON SITE</h4>
+                    <div class="data-value" id="avgTime">0s</div>
+                    <div class="data-label">Rata-rata waktu akses</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-section">
+            <h3>🎯 CONTROL PANEL</h3>
+            <div style="margin: 15px 0;">
+                <button class="btn" onclick="loadAllData()">🔄 LOAD DATA</button>
+                <button class="btn" onclick="exportData()">📥 EXPORT JSON</button>
+                <button class="btn btn-danger" onclick="clearData()">🗑️ CLEAR DATA</button>
+                <button class="btn" onclick="simulateTest()">🧪 SIMULATE TEST</button>
+            </div>
+        </div>
+        
+        <div class="data-section">
+            <h3>📝 RECENT LOGS</h3>
+            <div id="logsContainer">
+                <div class="log-entry">
+                    <span class="timestamp">[2024-11-30T14:30:25]</span>
+                    <span class="success">GPS Access: Granted</span>
+                    IP: 192.168.1.100 | Coordinates: -6.2088, 106.8456
+                </div>
+                <!-- Logs akan ditampilkan di sini -->
+            </div>
+        </div>
+        
+        <div class="data-section">
+            <h3>📱 DEVICE INFORMATION</h3>
+            <div id="deviceInfo">
+                <div class="log-entry">
+                    Platform: <span id="currentPlatform">Loading...</span><br>
+                    Browser: <span id="currentBrowser">Loading...</span><br>
+                    IP: <span id="currentIP">Loading...</span><br>
+                    GPS Status: <span id="currentGPS">Checking...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load data dari localStorage
+        function loadAllData() {
+            try {
+                // Load research logs
+                const logs = JSON.parse(localStorage.getItem('security_audit_logs') || '[]');
+                const interactions = JSON.parse(localStorage.getItem('user_interactions') || '[]');
+                const articleLogs = JSON.parse(localStorage.getItem('article_reading_logs') || '[]');
+                
+                // Update statistics
+                document.getElementById('totalLogs').textContent = logs.length;
+                
+                // Calculate GPS consent rate
+                const gpsSuccess = logs.filter(log => log.gps && log.gps.status === 'success').length;
+                const gpsRate = logs.length > 0 ? Math.round((gpsSuccess / logs.length) * 100) : 0;
+                document.getElementById('gpsConsent').textContent = gpsRate + '%';
+                
+                // Calculate unique devices (simple based on IP)
+                const uniqueIPs = [...new Set(logs.map(log => log.ip?.ip || 'unknown'))];
+                document.getElementById('uniqueDevices').textContent = uniqueIPs.length;
+                
+                // Calculate average interaction time
+                let totalTime = 0;
+                let timeCount = 0;
+                
+                articleLogs.forEach(log => {
+                    const time = parseInt(log.timeSpent);
+                    if (!isNaN(time)) {
+                        totalTime += time;
+                        timeCount++;
+                    }
+                });
+                
+                const avgTime = timeCount > 0 ? Math.round(totalTime / timeCount) : 0;
+                document.getElementById('avgTime').textContent = avgTime + 's';
+                
+                // Display recent logs
+                const logsContainer = document.getElementById('logsContainer');
+                logsContainer.innerHTML = '';
+                
+                logs.slice(-10).reverse().forEach(log => {
+                    const logEntry = document.createElement('div');
+                    logEntry.className = 'log-entry';
+                    
+                    const gpsStatus = log.gps?.status === 'success' ? 
+                        `<span class="success">GPS Access: Granted</span>` : 
+                        `<span class="error">GPS Access: Denied</span>`;
+                    
+                    const coords = log.gps?.latitude ? 
+                        `Coordinates: ${log.gps.latitude}, ${log.gps.longitude}` : 
+                        `Coordinates: N/A`;
+                    
+                    logEntry.innerHTML = `
+                        <span class="timestamp">[${new Date(log.timestamp).toLocaleString('id-ID')}]</span>
+                        ${gpsStatus}<br>
+                        IP: ${log.ip?.ip || 'N/A'} | ${coords} | Platform: ${log.browser?.platform || 'N/A'}
+                    `;
+                    
+                    logsContainer.appendChild(logEntry);
+                });
+                
+                // Update current device info
+                updateCurrentDeviceInfo();
+                
+                console.log('[Admin] Data loaded successfully:', {
+                    totalLogs: logs.length,
+                    interactions: interactions.length,
+                    articleLogs: articleLogs.length
+                });
+                
+            } catch (error) {
+                console.error('[Admin] Error loading data:', error);
+                alert('Error loading data: ' + error.message);
+            }
+        }
+        
+        function updateCurrentDeviceInfo() {
+            document.getElementById('currentPlatform').textContent = navigator.platform;
+            document.getElementById('currentBrowser').textContent = navigator.userAgent.substring(0, 50) + '...';
+            
+            // Get current IP
+            fetch('https://api.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('currentIP').textContent = data.ip;
+                })
+                .catch(() => {
+                    document.getElementById('currentIP').textContent = 'Error fetching IP';
+                });
+            
+            // Check GPS permission
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    () => {
+                        document.getElementById('currentGPS').innerHTML = 
+                            '<span class="success">● Permission Granted</span>';
+                    },
+                    () => {
+                        document.getElementById('currentGPS').innerHTML = 
+                            '<span class="error">● Permission Denied</span>';
+                    },
+                    { timeout: 3000 }
+                );
+            } else {
+                document.getElementById('currentGPS').innerHTML = 
+                    '<span class="warning">● Not Supported</span>';
+            }
+        }
+        
+        function exportData() {
+            try {
+                const allData = {
+                    security_audit_logs: JSON.parse(localStorage.getItem('security_audit_logs') || '[]'),
+                    user_interactions: JSON.parse(localStorage.getItem('user_interactions') || '[]'),
+                    article_reading_logs: JSON.parse(localStorage.getItem('article_reading_logs') || '[]'),
+                    export_timestamp: new Date().toISOString(),
+                    project: 'security_awareness_audit_2024'
+                };
+                
+                const dataStr = JSON.stringify(allData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                
+                // Create download link
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `security-research-data-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                console.log('[Admin] Data exported successfully');
+                
+            } catch (error) {
+                console.error('[Admin] Error exporting data:', error);
+                alert('Error exporting data: ' + error.message);
+            }
+        }
+        
+        function clearData() {
+            if (confirm('⚠️ HAPUS SEMUA DATA PENELITIAN?\nTindakan ini tidak dapat dibatalkan.')) {
+                localStorage.removeItem('security_audit_logs');
+                localStorage.removeItem('user_interactions');
+                localStorage.removeItem('article_reading_logs');
+                localStorage.removeItem('share_logs');
+                localStorage.removeItem('print_logs');
+                
+                // Clear display
+                document.getElementById('totalLogs').textContent = '0';
+                document.getElementById('gpsConsent').textContent = '0%';
+                document.getElementById('uniqueDevices').textContent = '0';
+                document.getElementById('avgTime').textContent = '0s';
+                document.getElementById('logsContainer').innerHTML = '';
+                
+                console.log('[Admin] All data cleared');
+                alert('✅ Semua data telah dihapus');
+            }
+        }
+        
+        function simulateTest() {
+            // Add test data
+            const testLog = {
+                timestamp: new Date().toISOString(),
+                ip: { ip: '192.168.1.' + Math.floor(Math.random() * 255), source: 'Test' },
+                gps: {
+                    status: Math.random() > 0.5 ? 'success' : 'error',
+                    latitude: Math.random() > 0.5 ? -6.2088 + (Math.random() * 0.1 - 0.05) : null,
+                    longitude: Math.random() > 0.5 ? 106.8456 + (Math.random() * 0.1 - 0.05) : null,
+                    accuracy: Math.random() * 100 + ' meters',
+                    source: 'Test Simulation'
+                },
+                browser: {
+                    platform: ['Win32', 'iPhone', 'Linux armv81'][Math.floor(Math.random() * 3)],
+                    language: 'id-ID',
+                    deviceMemory: Math.random() > 0.5 ? '8' : '4'
+                },
+                network: {
+                    effectiveType: ['4g', 'wifi', '3g'][Math.floor(Math.random() * 3)],
+                    downlink: (Math.random() * 10 + 1).toFixed(1) + ' Mbps'
+                },
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            };
+            
+            const logs = JSON.parse(localStorage.getItem('security_audit_logs') || '[]');
+            logs.push(testLog);
+            localStorage.setItem('security_audit_logs', JSON.stringify(logs));
+            
+            console.log('[Admin] Test data added:', testLog);
+            alert('✅ Data simulasi telah ditambahkan');
+            
+            // Reload data
+            loadAllData();
+        }
+        
+        // Auto-load data on page load
+        window.addEventListener('load', () => {
+            loadAllData();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadAllData, 30000);
+        });
+    </script>
+</body>
+</html>
